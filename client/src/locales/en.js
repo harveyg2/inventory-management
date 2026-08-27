@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -112,6 +113,12 @@ export default {
     onTimeDelivery: 'On-Time Delivery',
     itemsCount: '{count} items',
     quantity: 'Qty',
+    submittedOrders: 'Submitted Orders',
+    submittedDescription: 'Restocking orders submitted from the Restocking tab',
+    noSubmittedOrders: 'No restocking orders submitted yet.',
+    leadTime: 'Lead Time',
+    leadTimeShort: 'd',
+    submittedOn: 'Submitted',
     table: {
       orderNumber: 'Order Number',
       orderId: 'Order ID',
@@ -189,6 +196,38 @@ export default {
   },
 
   // Filters
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and order the highest-priority demand shortfalls',
+    budgetTitle: 'Available Budget',
+    fullCoverage: 'Full coverage',
+    allocated: 'Allocated',
+    unspent: 'Unspent',
+    demandCoverage: 'Demand Coverage',
+    longestLeadTime: 'Longest Lead Time',
+    daysShort: 'd',
+    recommended: 'Recommended Restock',
+    placeOrder: 'Place Order',
+    placing: 'Placing...',
+    partial: 'Partial',
+    orderTotal: 'Order Total',
+    notCovered: 'Not Covered By Budget',
+    needs: 'needs',
+    noneAffordable: 'No items fit the current budget. Increase the budget to see recommendations.',
+    submitted: 'Order {orderNumber} submitted. Expected delivery {date}. View it in the Orders tab.',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      shortfall: 'Shortfall',
+      orderQty: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time',
+      supplier: 'Supplier'
+    }
+  },
+
   filters: {
     timePeriod: 'Time Period',
     location: 'Location',

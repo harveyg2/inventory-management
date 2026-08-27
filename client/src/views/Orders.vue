@@ -27,6 +27,71 @@
         </div>
       </div>
 
+      <!-- Restocking orders submitted from the Restocking tab. Kept in its own
+           section because these are outbound supplier orders, not customer
+           orders, and carry lead-time rather than customer fields. -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">
+            {{ t('orders.submittedOrders') }} ({{ restockOrders.length }})
+          </h3>
+          <span class="section-hint">{{ t('orders.submittedDescription') }}</span>
+        </div>
+
+        <div v-if="!restockOrders.length" class="empty-state">
+          {{ t('orders.noSubmittedOrders') }}
+        </div>
+
+        <div v-else class="table-container">
+          <table class="submitted-table">
+            <thead>
+              <tr>
+                <th class="col-order-number">{{ t('orders.table.orderNumber') }}</th>
+                <th class="col-items">{{ t('orders.table.items') }}</th>
+                <th class="col-status">{{ t('orders.table.status') }}</th>
+                <th class="col-date">{{ t('orders.submittedOn') }}</th>
+                <th class="col-lead">{{ t('orders.leadTime') }}</th>
+                <th class="col-date">{{ t('orders.table.expectedDelivery') }}</th>
+                <th class="col-value">{{ t('orders.table.totalValue') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="order in restockOrders" :key="order.id">
+                <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+                <td class="col-items">
+                  <details class="items-details">
+                    <summary class="items-summary">
+                      {{ t('orders.itemsCount', { count: order.items.length }) }}
+                    </summary>
+                    <div class="items-dropdown">
+                      <div v-for="item in order.items" :key="item.item_sku" class="item-entry">
+                        <span class="item-name">{{ translateProductName(item.item_name) }}</span>
+                        <span class="item-meta">
+                          {{ t('orders.quantity') }}: {{ item.quantity }} @ {{ currencySymbol }}{{ item.unit_cost }}
+                          &middot; {{ item.lead_time_days }}{{ t('orders.leadTimeShort') }}
+                        </span>
+                      </div>
+                    </div>
+                  </details>
+                </td>
+                <td class="col-status">
+                  <span class="badge info">{{ order.status }}</span>
+                </td>
+                <td class="col-date">{{ formatDate(order.created_date) }}</td>
+                <td class="col-lead">
+                  <strong>{{ order.max_lead_time_days }}</strong>
+                  <span class="lead-unit">{{ t('orders.leadTimeShort') }}</span>
+                </td>
+                <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+                <td class="col-value">
+                  <strong>{{ formatMoney(order.total_value) }}</strong>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
@@ -83,6 +148,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -95,6 +161,9 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+    const restockOrders = ref([])
+
+    const formatMoney = (amount) => formatCurrency(amount, currentCurrency.value)
 
     // Use shared filters
     const {
@@ -121,6 +190,16 @@ export default {
         error.value = 'Failed to load orders: ' + err.message
       } finally {
         loading.value = false
+      }
+    }
+
+    // Restocking orders are not customer orders and ignore the global filters,
+    // so they load independently of loadOrders() and its filter watcher.
+    const loadRestockOrders = async () => {
+      try {
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        console.error('Failed to load submitted restocking orders:', err)
       }
     }
 
@@ -153,13 +232,18 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
       loading,
       error,
       orders,
+      restockOrders,
+      formatMoney,
       getOrdersByStatus,
       getOrderStatusClass,
       formatDate,
@@ -173,9 +257,32 @@ export default {
 
 <style scoped>
 /* Fixed table layout to prevent column shifting */
-.orders-table {
+.orders-table,
+.submitted-table {
   table-layout: fixed;
   width: 100%;
+}
+
+.section-hint {
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.empty-state {
+  padding: 1.5rem;
+  text-align: center;
+  color: #64748b;
+  font-size: 0.938rem;
+}
+
+.col-lead {
+  width: 110px;
+}
+
+.lead-unit {
+  color: #64748b;
+  font-size: 0.875rem;
+  margin-left: 0.125rem;
 }
 
 /* Column widths */

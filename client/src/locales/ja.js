@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -112,6 +113,12 @@ export default {
     onTimeDelivery: '定時配達',
     itemsCount: '{count}件',
     quantity: '数量',
+    submittedOrders: '発注済み注文',
+    submittedDescription: '補充発注タブから送信された補充注文',
+    noSubmittedOrders: '補充注文はまだ送信されていません。',
+    leadTime: 'リードタイム',
+    leadTimeShort: '日',
+    submittedOn: '発注日',
     table: {
       orderNumber: '注文番号',
       orderId: '注文ID',
@@ -189,6 +196,38 @@ export default {
   },
 
   // Filters
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定し、優先度の高い需要不足分を発注します',
+    budgetTitle: '利用可能予算',
+    fullCoverage: '全額充当',
+    allocated: '割当額',
+    unspent: '未使用額',
+    demandCoverage: '需要充足率',
+    longestLeadTime: '最長リードタイム',
+    daysShort: '日',
+    recommended: '推奨補充リスト',
+    placeOrder: '発注する',
+    placing: '送信中...',
+    partial: '一部',
+    orderTotal: '注文合計',
+    notCovered: '予算外の品目',
+    needs: '必要額',
+    noneAffordable: '現在の予算で発注できる品目はありません。予算を増やしてください。',
+    submitted: '注文 {orderNumber} を送信しました。納品予定日は {date} です。注文タブで確認できます。',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: '傾向',
+      shortfall: '不足数',
+      orderQty: '発注数',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム',
+      supplier: '仕入先'
+    }
+  },
+
   filters: {
     timePeriod: '期間',
     location: '場所',
