@@ -225,7 +225,14 @@ export default {
     const formatDate = (dateString) => {
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
-      return new Date(dateString).toLocaleDateString(locale, {
+      // Date-only strings (YYYY-MM-DD, as returned by /api/restock-orders) parse
+      // as UTC midnight, so they render as the previous day in any timezone west
+      // of UTC. Appending a time forces interpretation in the viewer's zone.
+      // Customer order dates carry a time component and already parse as local.
+      const value = /^\d{4}-\d{2}-\d{2}$/.test(dateString)
+        ? `${dateString}T00:00:00`
+        : dateString
+      return new Date(value).toLocaleDateString(locale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric'
